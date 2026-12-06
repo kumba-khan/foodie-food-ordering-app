@@ -1,5 +1,6 @@
 
 import { useCart } from '../hooks/useCart';
+
 function Cart() {
   const {
     cartItems,
@@ -8,6 +9,8 @@ function Cart() {
     removeFromCart,
     updateQuantity,
     clearCart,
+    subtotal,
+    deliveryFee,
     totalPrice,
   } = useCart();
 
@@ -131,12 +134,26 @@ function Cart() {
         {cartItems.length > 0 && (
           <div className="border-t p-6">
 
-            <div className="flex justify-between text-lg font-bold mb-5">
-              <span>Total:</span>
+            {/* Cost breakdown */}
+            <div className="space-y-3 mb-5">
 
-              <span className="text-orange-600">
-                {totalPrice.toFixed(2)}
-              </span>
+              <div className="flex justify-between text-gray-600">
+                <span>Subtotal:</span>
+                <span>{subtotal.toFixed(2)}</span>
+              </div>
+
+              <div className="flex justify-between text-gray-600">
+                <span>Delivery Fee:</span>
+                <span>{deliveryFee.toFixed(2)}</span>
+              </div>
+
+              <div className="flex justify-between text-lg font-bold border-t pt-3">
+                <span>Final Total:</span>
+                <span className="text-orange-600">
+                  {totalPrice.toFixed(2)}
+                </span>
+              </div>
+
             </div>
 
             <button
