@@ -1,9 +1,34 @@
-import { useState } from 'react';
+
+import { useEffect, useState } from 'react';
 import { CartContext } from './CartContext';
 
+const CART_STORAGE_KEY = 'foodie-cart';
+
 export function CartProvider({ children }) {
-  const [cartItems, setCartItems] = useState([]);
+  // Restore previously saved cart items
+  const [cartItems, setCartItems] = useState(() => {
+    try {
+      const savedCart = localStorage.getItem(CART_STORAGE_KEY);
+      return savedCart ? JSON.parse(savedCart) : [];
+    } catch (error) {
+      console.error('Failed to load saved cart:', error);
+      return [];
+    }
+  });
+
   const [isCartOpen, setIsCartOpen] = useState(false);
+
+  // Save cart items whenever they change
+  useEffect(() => {
+    try {
+      localStorage.setItem(
+        CART_STORAGE_KEY,
+        JSON.stringify(cartItems)
+      );
+    } catch (error) {
+      console.error('Failed to save cart:', error);
+    }
+  }, [cartItems]);
 
   // Add a meal to the cart
   const addToCart = (food) => {
@@ -58,12 +83,18 @@ export function CartProvider({ children }) {
     0
   );
 
-  // Calculate cart total
-  const totalPrice = cartItems.reduce(
+  // Calculate subtotal
+  const subtotal = cartItems.reduce(
     (total, item) =>
       total + Number(item.price) * item.quantity,
     0
   );
+
+  // Fixed delivery fee
+  const deliveryFee = cartItems.length > 0 ? 50 : 0;
+
+  // Calculate final total
+  const totalPrice = subtotal + deliveryFee;
 
   const toggleCart = () => {
     setIsCartOpen((current) => !current);
@@ -82,6 +113,8 @@ export function CartProvider({ children }) {
         updateQuantity,
         clearCart,
         totalItems,
+        subtotal,
+        deliveryFee,
         totalPrice,
         isCartOpen,
         toggleCart,
