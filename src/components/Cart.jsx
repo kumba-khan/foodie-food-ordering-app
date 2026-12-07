@@ -1,7 +1,10 @@
 
+import { useNavigate } from 'react-router-dom';
 import { useCart } from '../hooks/useCart';
 
 function Cart() {
+  const navigate = useNavigate();
+
   const {
     cartItems,
     isCartOpen,
@@ -13,6 +16,11 @@ function Cart() {
     deliveryFee,
     totalPrice,
   } = useCart();
+
+  const handleCheckout = () => {
+    closeCart();
+    navigate('/checkout');
+  };
 
   if (!isCartOpen) {
     return null;
@@ -164,10 +172,10 @@ function Cart() {
             </button>
 
             <button
-              disabled
-              className="w-full bg-orange-500 text-white py-3 rounded-lg opacity-60 cursor-not-allowed"
+              onClick={handleCheckout}
+              className="w-full bg-orange-500 text-white py-3 rounded-lg hover:bg-orange-600 transition"
             >
-              Checkout (Coming Soon)
+              Proceed to Checkout
             </button>
 
           </div>
