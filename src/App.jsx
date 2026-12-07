@@ -1,6 +1,6 @@
 
 import { useEffect, useState } from 'react';
-import { Routes, Route } from 'react-router-dom';
+import { Routes, Route, Outlet, useLocation } from 'react-router-dom';
 
 import Navbar from './components/Navbar';
 import FoodList from './components/FoodList';
@@ -12,6 +12,11 @@ import RegisterPage from './pages/RegisterPage';
 import ProfilePage from './pages/ProfilePage';
 
 import { getFoodItems } from './services/foodService';
+import CheckoutPage from './pages/CheckoutPage';
+import OrderSuccessPage from './pages/OrderSuccessPage';
+import OrderHistoryPage from './pages/OrderHistoryPage';
+
+import { useAuth } from "./hooks/useAuth";
 
 function HomePage() {
   const [foodItems, setFoodItems] = useState([]);
@@ -36,7 +41,6 @@ function HomePage() {
 
   return (
     <div className="min-h-screen bg-gray-100">
-      <Navbar />
 
       <main id="menu" className="max-w-7xl mx-auto px-6 py-10">
         <div className="mb-8">
@@ -55,20 +59,52 @@ function HomePage() {
         />
       </main>
 
-      <Cart />
     </div>
+  );
+}
+
+function AppLayout() {
+  const { user, loading } = useAuth();
+  const location = useLocation();
+   
+  const isAuthPage =
+    location.pathname === '/login' ||
+    location.pathname === '/register';
+  const showNavbar =
+    !loading &&  !isAuthPage &&(Boolean(user) || location.pathname === '/');
+
+  return (
+    <>
+      {showNavbar && (
+        <>
+          <Navbar />
+          <Cart />
+        </>
+      )}
+
+      <Outlet />
+    </>
   );
 }
 
 function App() {
   return (
     <Routes>
-      <Route path="/" element={<HomePage />} />
-      <Route path="/login" element={<LoginPage />} />
-      <Route path="/register" element={<RegisterPage />} />
+      <Route element={<AppLayout />}>
+        <Route path="/" element={<HomePage />} />
 
-      <Route element={<ProtectedRoute />}>
-        <Route path="/profile" element={<ProfilePage />} />
+        <Route path="/login" element={<LoginPage />} />
+        <Route path="/register" element={<RegisterPage />} />
+
+        <Route element={<ProtectedRoute />}>
+          <Route path="/profile" element={<ProfilePage />} />
+          <Route path="/checkout" element={<CheckoutPage />} />
+          <Route
+            path="/order-success/:orderId"
+            element={<OrderSuccessPage />}
+          />
+          <Route path="/orders" element={<OrderHistoryPage />} />
+        </Route>
       </Route>
     </Routes>
   );
