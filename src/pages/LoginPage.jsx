@@ -1,16 +1,56 @@
 
-import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useEffect, useRef, useState } from 'react';
+import {
+  Link,
+  useNavigate,
+  useSearchParams,
+} from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
 
 function LoginPage() {
-  const { login } = useAuth();
+  const { login, logout, loading: authLoading } = useAuth();
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
 
+  const verificationHandled = useRef(false);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+
+  const [message, setMessage] = useState('');
+  const [verifying, setVerifying] = useState(false);
+
+  useEffect(() => {
+    const verified = searchParams.get('verified') === 'true';
+
+    if (!verified || authLoading || verificationHandled.current) {
+      return;
+    }
+
+    const finishVerification = async () => {
+      verificationHandled.current = true;
+  setVerifying(true);
+  
+
+  try {
+    await logout();
+
+    setMessage(
+      'Email verified successfully! You can now log in to your Foodie account.'
+    );
+  } catch (err) {
+    setError(
+      'Your email was verified, but we could not complete the sign-out. Please try again.'
+    );
+  } finally {
+    setVerifying(false);
+    setSearchParams({}, { replace: true });
+  }
+};
+
+    finishVerification();
+  }, [searchParams, setSearchParams, logout, authLoading]);
 
   const handleSubmit = async (event) => {
     event.preventDefault();
@@ -47,6 +87,11 @@ function LoginPage() {
             {error}
           </p>
         )}
+        {message && (
+          <p className="mt-5 p-3 rounded-lg bg-green-100 text-green-700 text-sm">
+            {message}
+          </p>
+        )}
 
         <form onSubmit={handleSubmit} className="mt-6 space-y-5">
           <div>
@@ -81,11 +126,14 @@ function LoginPage() {
 
           <button
             type="submit"
-            disabled={loading}
+            disabled={loading || verifying}
             className="w-full bg-orange-500 text-white font-semibold py-3 rounded-lg hover:bg-orange-600 disabled:opacity-60"
           >
-            {loading ? 'Signing in...' : 'Sign In'}
-          </button>
+{verifying
+  ? 'Verifying Email...'
+  : loading
+    ? 'Signing in...'
+    : 'Sign In'}          </button>
         </form>
 
         <p className="text-center text-gray-600 mt-6">
