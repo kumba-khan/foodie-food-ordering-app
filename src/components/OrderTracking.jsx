@@ -30,39 +30,50 @@ function OrderTracking({ status }) {
             </h3>
 
             <div className="space-y-4">
-                {ORDER_STEPS.map((step, index) => {
-                    const completed = index <= activeStep;
+              {ORDER_STEPS.map((step, index) => {
+    const isCompleted = index < activeStep;
+    const isCurrent = index === activeStep;
 
-                    return (
-                        <div key={step} className="flex items-center gap-3">
-                            <div
-                                className={`w-7 h-7 rounded-full flex items-center justify-center text-sm font-semibold ${
-                                    completed
-                                        ? 'bg-green-500 text-white'
-                                        : 'bg-gray-200 text-gray-500'
-                                }`}
-                            >
-                                {completed ? '✓' : index + 1}
-                            </div>
+    return (
+        <div key={step} className="flex items-center gap-3">
+            <div
+                className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold transition ${
+                    isCompleted
+                        ? 'bg-green-500 text-white'
+                        : isCurrent
+                            ? 'bg-orange-500 text-white ring-4 ring-orange-100'
+                            : 'bg-gray-200 text-gray-500'
+                }`}
+            >
+                {isCompleted ? '✓' : index + 1}
+            </div>
 
-                            <p
-                                className={`text-sm ${
-                                    completed
-                                        ? 'font-semibold text-green-700'
-                                        : 'text-gray-400'
-                                }`}
-                            >
-                                {step}
-                            </p>
+            <p
+                className={`text-sm ${
+                    isCompleted
+                        ? 'font-medium text-green-700'
+                        : isCurrent
+                            ? 'font-bold text-orange-600'
+                            : 'text-gray-400'
+                }`}
+            >
+                {step}
+            </p>
 
-                            {index === activeStep && (
-                                <span className="text-xs text-orange-600 ml-auto">
-                                    Current status
-                                </span>
-                            )}
-                        </div>
-                    );
-                })}
+            {isCurrent && (
+                <span className="ml-auto text-xs font-semibold text-orange-600 bg-orange-50 px-3 py-1 rounded-full">
+                    Current Status
+                </span>
+            )}
+
+            {isCompleted && (
+                <span className="ml-auto text-xs text-green-600">
+                    Completed
+                </span>
+            )}
+        </div>
+    );
+})}
             </div>
         </div>
     );
