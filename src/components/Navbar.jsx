@@ -1,43 +1,76 @@
+
+import { Link } from 'react-router-dom';
 import { useCart } from '../hooks/useCart';
+import { useAuth } from '../hooks/useAuth';
+
 function Navbar() {
-  const { totalItems, toggleCart } = useCart();
+    const { totalItems, toggleCart } = useCart();
+    const { user, loading } = useAuth();
 
-  return (
-    <header className="bg-white shadow-sm px-6 md:px-10 py-5">
-      <nav className="max-w-7xl mx-auto flex items-center justify-between">
+    return (
+        <header className="bg-white shadow-sm px-6 md:px-10 py-5">
+            <nav className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-4">
+                <Link to="/" className="text-3xl font-bold text-orange-600">
+                    Foodie
+                </Link>
 
-        <h1 className="text-3xl font-bold text-orange-600">
-          Foodie
-        </h1>
+                <div className="flex items-center gap-4 md:gap-6">
+                    <Link to="/" className="text-gray-700 hover:text-orange-600">
+                        Home
+                    </Link>
 
-        <div className="flex items-center gap-6">
+                    <Link to="/#menu" className="text-gray-700 hover:text-orange-600">
+                        Menu
+                    </Link>
 
-          <a
-            href="/"
-            className="text-gray-700 hover:text-orange-600"
-          >
-            Home
-          </a>
+                    
+{!loading && (
+    user ? (
+        <>
+            <Link
+                to="/profile"
+                className="text-gray-700 hover:text-orange-600"
+            >
+                My Profile
+            </Link>
 
-          <a
-            href="#menu"
-            className="text-gray-700 hover:text-orange-600"
-          >
-            Menu
-          </a>
+            <Link
+                to="/orders"
+                className="text-gray-700 hover:text-orange-600"
+            >
+                My Orders
+            </Link>
+        </>
+    ) : (
+        <>
+            <Link
+                to="/login"
+                className="text-gray-700 hover:text-orange-600"
+            >
+                Login
+            </Link>
 
-          <button
-            onClick={toggleCart}
-            className="bg-orange-500 text-white px-5 py-2 rounded-lg hover:bg-orange-600"
-          >
-            Cart ({totalItems})
-          </button>
+            <Link
+                to="/register"
+                className="text-gray-700 hover:text-orange-600"
+            >
+                Register
+            </Link>
+        </>
+    )
+)}
 
-        </div>
 
-      </nav>
-    </header>
-  );
+                    <button
+                        onClick={toggleCart}
+                        className="bg-orange-500 text-white px-5 py-2 rounded-lg hover:bg-orange-600"
+                    >
+                        Cart ({totalItems})
+                    </button>
+                </div>
+            </nav>
+        </header>
+    );
 }
 
 export default Navbar;

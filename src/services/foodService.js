@@ -15,3 +15,18 @@ export const getFoodItems = async () => {
 
   return data;
 };
+
+// Fetch a single food item by its ID
+export const getFoodItemById = async (id) => {
+  const { data, error } = await supabase 
+     .from('food_items')
+     .select('*')
+     .eq('id', id)
+     .single();
+
+  if (error) {
+    throw error;
+  }
+
+  return data;
+}
