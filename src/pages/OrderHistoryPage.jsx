@@ -3,7 +3,12 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 
 import { useAuth } from '../hooks/useAuth';
-import { getOrderHistory } from '../services/orderHistoryService';
+import {
+    getOrderHistory,
+    getOrderStatuses,
+} from '../services/orderHistoryService';
+import OrderTracking from '../components/OrderTracking';
+
 
 function OrderHistoryPage() {
     const getStatusStyle = (status) => {
@@ -34,23 +39,64 @@ function OrderHistoryPage() {
     const [error, setError] = useState('');
     const [expandedOrder, setExpandedOrder] = useState(null);
 
-    useEffect(() => {
-        const fetchOrders = async () => {
-            try {
-                const data = await getOrderHistory(user.id);
+   useEffect(() => {
+    if (!user?.id) {
+        setLoading(false);
+        return;
+    }
+
+    let isMounted = true;
+
+    const fetchOrders = async () => {
+        try {
+            const data = await getOrderHistory(user.id);
+
+            if (isMounted) {
                 setOrders(data);
-            } catch (err) {
-                console.error('Error fetching order history:', err);
+            }
+        } catch (err) {
+            console.error('Error fetching order history:', err);
+
+            if (isMounted) {
                 setError('Unable to load your order history. Please try again.');
-            } finally {
+            }
+        } finally {
+            if (isMounted) {
                 setLoading(false);
             }
-        };
-
-        if (user?.id) {
-            fetchOrders();
         }
-    }, [user]);
+    };
+
+    const refreshStatuses = async () => {
+        try {
+            const statuses = await getOrderStatuses(user.id);
+
+            if (isMounted) {
+                const statusMap = new Map(
+                    statuses.map((item) => [item.id, item.status])
+                );
+
+                setOrders((currentOrders) =>
+                    currentOrders.map((order) => ({
+                        ...order,
+                        status: statusMap.get(order.id) ?? order.status,
+                    }))
+                );
+            }
+        } catch (err) {
+            console.error('Error refreshing order statuses:', err);
+        }
+    };
+
+    fetchOrders();
+
+    const intervalId = setInterval(refreshStatuses, 10000);
+
+    return () => {
+        isMounted = false;
+        clearInterval(intervalId);
+    };
+}, [user?.id]);
 
     if (loading) {
         return (
@@ -150,6 +196,7 @@ function OrderHistoryPage() {
                                 {expandedOrder === order.id && (
 
                                     <div className="space-y-4">
+                                        <OrderTracking status={order.status} />
                                         {order.order_items.map((item) => (
                                             <div
                                                 key={item.id}
