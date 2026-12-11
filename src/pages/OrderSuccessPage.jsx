@@ -34,6 +34,14 @@ function OrderSuccessPage() {
         >
           Continue Shopping
         </Link>
+
+        <Link
+          to="/orders"
+          className="inline-block mt-4 text-orange-600 font-semibold hover:text-orange-700"
+        >
+          View My Orders
+        </Link>
+
       </div>
     </main>
   );
