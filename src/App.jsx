@@ -202,14 +202,7 @@ function HomePage() {
 
         </div>
 
-        {/* Results Count */}
-        {!loading && !error && (
-          <p className="text-gray-600 mb-5">
-            Showing {filteredFoodItems.length}{' '}
-            {filteredFoodItems.length === 1 ? 'meal' : 'meals'}
-          </p>
-        )}
-
+        
         {/* Food Items */}
         {filteredFoodItems.length === 0 &&
           !loading &&
