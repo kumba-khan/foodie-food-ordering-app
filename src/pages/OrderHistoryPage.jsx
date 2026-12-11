@@ -3,7 +3,12 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 
 import { useAuth } from '../hooks/useAuth';
-import { getOrderHistory } from '../services/orderHistoryService';
+import {
+    getOrderHistory,
+    getOrderStatuses,
+} from '../services/orderHistoryService';
+import OrderTracking from '../components/OrderTracking';
+
 
 function OrderHistoryPage() {
     const getStatusStyle = (status) => {
@@ -35,25 +40,63 @@ function OrderHistoryPage() {
     const [expandedOrder, setExpandedOrder] = useState(null);
 
     useEffect(() => {
+        if (!user?.id) {
+            setLoading(false);
+            return;
+        }
+
+        let isMounted = true;
+
         const fetchOrders = async () => {
             try {
                 const data = await getOrderHistory(user.id);
-                setOrders(data);
+
+                if (isMounted) {
+                    setOrders(data);
+                }
             } catch (err) {
                 console.error('Error fetching order history:', err);
-                setError('Unable to load your order history. Please try again.');
+
+                if (isMounted) {
+                    setError('Unable to load your order history. Please try again.');
+                }
             } finally {
-                setLoading(false);
+                if (isMounted) {
+                    setLoading(false);
+                }
             }
         };
 
-        if (user?.id) {
-            fetchOrders();
-        } else {
-              setLoading(false);
+        const refreshStatuses = async () => {
+            try {
+                const statuses = await getOrderStatuses(user.id);
 
-        }
-    }, [user]);
+                if (isMounted) {
+                    const statusMap = new Map(
+                        statuses.map((item) => [item.id, item.status])
+                    );
+
+                    setOrders((currentOrders) =>
+                        currentOrders.map((order) => ({
+                            ...order,
+                            status: statusMap.get(order.id) ?? order.status,
+                        }))
+                    );
+                }
+            } catch (err) {
+                console.error('Error refreshing order statuses:', err);
+            }
+        };
+
+        fetchOrders();
+
+        const intervalId = setInterval(refreshStatuses, 10000);
+
+        return () => {
+            isMounted = false;
+            clearInterval(intervalId);
+        };
+    }, [user?.id]);
 
     if (loading) {
         return (
@@ -153,18 +196,17 @@ function OrderHistoryPage() {
                                 {expandedOrder === order.id && (
 
                                     <div className="space-y-4">
+                                        <OrderTracking status={order.status} />
                                         {order.order_items.map((item) => (
                                             <div
                                                 key={item.id}
                                                 className="flex items-center gap-4"
                                             >
-                                                {item.food_items?.image_url && (
-                                                    <img
-                                                        src={item.food_items.image_url}
-                                                        alt={item.food_items?.name || 'Food item'}
-                                                        className="w-16 h-16 object-cover rounded-lg"
-                                                    />
-                                                )}
+                                                <img
+                                                    src={item.food_items?.image_url}
+                                                    alt={item.food_items?.name || 'Food item'}
+                                                    className="w-16 h-16 object-cover rounded-lg"
+                                                />
 
                                                 <div className="flex-1">
                                                     <h3 className="font-semibold text-gray-800">
@@ -177,7 +219,7 @@ function OrderHistoryPage() {
                                                 </div>
 
                                                 <p className="font-medium text-gray-700">
-                                                    D{(Number(item.unit_price) * item.quantity).toFixed(2)}
+                                                    {(Number(item.unit_price) * item.quantity).toFixed(2)}
                                                 </p>
                                             </div>
                                         ))}
