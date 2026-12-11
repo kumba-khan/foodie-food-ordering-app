@@ -30,24 +30,32 @@ export function CartProvider({ children }) {
     }
   }, [cartItems]);
 
-  // Add a meal to the cart
-  const addToCart = (food) => {
-    setCartItems((currentItems) => {
-      const existingItem = currentItems.find(
-        (item) => item.id === food.id
+ // Add a meal to the cart with a selected quantity
+const addToCart = (food, quantity = 1) => {
+  const selectedQuantity = Math.max(1, Math.floor(Number(quantity) || 1));
+
+  setCartItems((currentItems) => {
+    const existingItem = currentItems.find(
+      (item) => item.id === food.id
+    );
+
+    if (existingItem) {
+      return currentItems.map((item) =>
+        item.id === food.id
+          ? {
+              ...item,
+              quantity: item.quantity + selectedQuantity,
+            }
+          : item
       );
+    }
 
-      if (existingItem) {
-        return currentItems.map((item) =>
-          item.id === food.id
-            ? { ...item, quantity: item.quantity + 1 }
-            : item
-        );
-      }
-
-      return [...currentItems, { ...food, quantity: 1 }];
-    });
-  };
+    return [
+      ...currentItems,
+      { ...food, quantity: selectedQuantity },
+    ];
+  });
+};
 
   // Remove a meal completely
   const removeFromCart = (foodId) => {
@@ -58,19 +66,21 @@ export function CartProvider({ children }) {
 
   // Update meal quantity
   const updateQuantity = (foodId, newQuantity) => {
-    if (newQuantity < 1) {
-      removeFromCart(foodId);
-      return;
-    }
+  const quantity = Math.floor(Number(newQuantity));
 
-    setCartItems((currentItems) =>
-      currentItems.map((item) =>
-        item.id === foodId
-          ? { ...item, quantity: newQuantity }
-          : item
-      )
-    );
-  };
+  if (!Number.isFinite(quantity) || quantity < 1) {
+    removeFromCart(foodId);
+    return;
+  }
+
+  setCartItems((currentItems) =>
+    currentItems.map((item) =>
+      item.id === foodId
+        ? { ...item, quantity }
+        : item
+    )
+  );
+};
 
   // Remove everything from the cart
   const clearCart = () => {

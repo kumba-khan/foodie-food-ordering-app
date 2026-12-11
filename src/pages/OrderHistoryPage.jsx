@@ -49,6 +49,9 @@ function OrderHistoryPage() {
 
         if (user?.id) {
             fetchOrders();
+        } else {
+              setLoading(false);
+
         }
     }, [user]);
 
@@ -155,11 +158,13 @@ function OrderHistoryPage() {
                                                 key={item.id}
                                                 className="flex items-center gap-4"
                                             >
-                                                <img
-                                                    src={item.food_items?.image_url}
-                                                    alt={item.food_items?.name || 'Food item'}
-                                                    className="w-16 h-16 object-cover rounded-lg"
-                                                />
+                                                {item.food_items?.image_url && (
+                                                    <img
+                                                        src={item.food_items.image_url}
+                                                        alt={item.food_items?.name || 'Food item'}
+                                                        className="w-16 h-16 object-cover rounded-lg"
+                                                    />
+                                                )}
 
                                                 <div className="flex-1">
                                                     <h3 className="font-semibold text-gray-800">
@@ -172,7 +177,7 @@ function OrderHistoryPage() {
                                                 </div>
 
                                                 <p className="font-medium text-gray-700">
-                                                    {(Number(item.unit_price) * item.quantity).toFixed(2)}
+                                                    D{(Number(item.unit_price) * item.quantity).toFixed(2)}
                                                 </p>
                                             </div>
                                         ))}
