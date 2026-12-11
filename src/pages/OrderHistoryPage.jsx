@@ -39,64 +39,64 @@ function OrderHistoryPage() {
     const [error, setError] = useState('');
     const [expandedOrder, setExpandedOrder] = useState(null);
 
-   useEffect(() => {
-    if (!user?.id) {
-        setLoading(false);
-        return;
-    }
-
-    let isMounted = true;
-
-    const fetchOrders = async () => {
-        try {
-            const data = await getOrderHistory(user.id);
-
-            if (isMounted) {
-                setOrders(data);
-            }
-        } catch (err) {
-            console.error('Error fetching order history:', err);
-
-            if (isMounted) {
-                setError('Unable to load your order history. Please try again.');
-            }
-        } finally {
-            if (isMounted) {
-                setLoading(false);
-            }
+    useEffect(() => {
+        if (!user?.id) {
+            setLoading(false);
+            return;
         }
-    };
 
-    const refreshStatuses = async () => {
-        try {
-            const statuses = await getOrderStatuses(user.id);
+        let isMounted = true;
 
-            if (isMounted) {
-                const statusMap = new Map(
-                    statuses.map((item) => [item.id, item.status])
-                );
+        const fetchOrders = async () => {
+            try {
+                const data = await getOrderHistory(user.id);
 
-                setOrders((currentOrders) =>
-                    currentOrders.map((order) => ({
-                        ...order,
-                        status: statusMap.get(order.id) ?? order.status,
-                    }))
-                );
+                if (isMounted) {
+                    setOrders(data);
+                }
+            } catch (err) {
+                console.error('Error fetching order history:', err);
+
+                if (isMounted) {
+                    setError('Unable to load your order history. Please try again.');
+                }
+            } finally {
+                if (isMounted) {
+                    setLoading(false);
+                }
             }
-        } catch (err) {
-            console.error('Error refreshing order statuses:', err);
-        }
-    };
+        };
 
-    fetchOrders();
+        const refreshStatuses = async () => {
+            try {
+                const statuses = await getOrderStatuses(user.id);
 
-    const intervalId = setInterval(refreshStatuses, 10000);
+                if (isMounted) {
+                    const statusMap = new Map(
+                        statuses.map((item) => [item.id, item.status])
+                    );
 
-    return () => {
-        isMounted = false;
-        clearInterval(intervalId);
-    };
-}, [user?.id]);
+                    setOrders((currentOrders) =>
+                        currentOrders.map((order) => ({
+                            ...order,
+                            status: statusMap.get(order.id) ?? order.status,
+                        }))
+                    );
+                }
+            } catch (err) {
+                console.error('Error refreshing order statuses:', err);
+            }
+        };
+
+        fetchOrders();
+
+        const intervalId = setInterval(refreshStatuses, 10000);
+
+        return () => {
+            isMounted = false;
+            clearInterval(intervalId);
+        };
+    }, [user?.id]);
 
     if (loading) {
         return (

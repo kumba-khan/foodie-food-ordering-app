@@ -16,6 +16,10 @@ import CheckoutPage from './pages/CheckoutPage';
 import OrderSuccessPage from './pages/OrderSuccessPage';
 import OrderHistoryPage from './pages/OrderHistoryPage';
 import FoodDetailsPage from './pages/FoodDetailsPage';
+import AdminRoute from './components/AdminRoute';
+import AdminOrdersPage from './pages/AdminOrdersPage';
+import AdminFoodPage from './pages/AdminFoodPage';
+import AdminDashboardPage from './pages/AdminDashboardPage';
 
 import { useAuth } from "./hooks/useAuth";
 
@@ -208,8 +212,8 @@ function HomePage() {
 
         {/* Food Items */}
         {filteredFoodItems.length === 0 &&
-        !loading &&
-        !error ? (
+          !loading &&
+          !error ? (
           <div className="text-center py-16 bg-white rounded-xl">
             <h3 className="text-xl font-semibold text-gray-800">
               No meals found
@@ -244,12 +248,12 @@ function HomePage() {
 function AppLayout() {
   const { user, loading } = useAuth();
   const location = useLocation();
-   
+
   const isAuthPage =
     location.pathname === '/login' ||
     location.pathname === '/register';
   const showNavbar =
-    !loading &&  !isAuthPage &&(Boolean(user) || location.pathname === '/');
+    !loading && !isAuthPage && (Boolean(user) || location.pathname === '/');
 
   return (
     <>
@@ -285,6 +289,23 @@ function App() {
           />
           <Route path="/orders" element={<OrderHistoryPage />} />
         </Route>
+        
+{/* Admin Routes */}
+<Route element={<AdminRoute />}>
+    <Route
+        path="/admin"
+        element={<AdminDashboardPage />}
+    />
+    <Route
+        path="/admin/orders"
+        element={<AdminOrdersPage />}
+    />
+    <Route
+        path="/admin/foods"
+        element={<AdminFoodPage />}
+    />
+</Route>
+
       </Route>
     </Routes>
   );
