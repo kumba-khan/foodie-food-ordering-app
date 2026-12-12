@@ -20,7 +20,7 @@ function OrderSuccessPage() {
         <div className="bg-gray-50 rounded-lg p-4 mt-6">
           <p className="text-sm text-gray-500">Your Order ID</p>
           <p className="font-semibold text-gray-800 mt-2 break-all">
-            {orderId}
+            #{orderId.slice(0, 8)}
           </p>
         </div>
 
