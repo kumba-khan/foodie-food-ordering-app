@@ -1,9 +1,10 @@
 
-import { Navigate, Outlet } from 'react-router-dom';
+import { Navigate, Outlet, useLocation } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
 
 function GuestRoute() {
     const { user, loading, isAdmin } = useAuth();
+    const location = useLocation();
 
     if (loading) {
         return (
@@ -15,7 +16,12 @@ function GuestRoute() {
         );
     }
 
-    if (user) {
+    // Allow the email verification callback to reach LoginPage.
+    const isEmailVerified =
+        location.pathname === '/login' &&
+        new URLSearchParams(location.search).get('verified') === 'true';
+
+    if (user && !isEmailVerified) {
         return (
             <Navigate
                 to={isAdmin ? '/admin' : '/'}

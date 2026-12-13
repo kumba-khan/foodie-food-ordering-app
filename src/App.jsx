@@ -1,7 +1,6 @@
 
 import { useEffect, useState } from 'react';
-import { Routes, Route, Outlet, useLocation } from 'react-router-dom';
-
+import { Routes, Route, Outlet, useLocation, Navigate } from 'react-router-dom';
 import Navbar from './components/Navbar';
 import FoodList from './components/FoodList';
 import Cart from './components/Cart';
@@ -240,6 +239,29 @@ function MenuPage() {
 }
 
 
+function StartPage() {
+  const { user, loading, isAdmin } = useAuth();
+
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        Loading...
+      </div>
+    );
+  }
+
+  if (!user) {
+    return <Navigate to="/register" replace />;
+  }
+
+  if (isAdmin) {
+    return <Navigate to="/admin" replace />;
+  }
+
+  return <HomePage />;
+}
+
+
 function AppLayout() {
   const { user, loading } = useAuth();
   const location = useLocation();
@@ -266,33 +288,35 @@ function AppLayout() {
 function App() {
   return (
     <Routes>
-     <Route element={<AppLayout />}>
+      <Route element={<AppLayout />}>
 
-    {/* Guest Routes */}
-    <Route element={<GuestRoute />}>
-        <Route path="/login" element={<LoginPage />} />
-        <Route path="/register" element={<RegisterPage />} />
-    </Route>
+        {/* Starting Page */}
+        <Route path="/" element={<StartPage />} />
 
-    {/* Customer Routes */}
-    <Route element={<ProtectedRoute />}>
-        <Route path="/" element={<HomePage />} />
-        <Route path="/menu" element={<MenuPage />} />
-        <Route path="/food/:id" element={<FoodDetailsPage />} />
-        <Route path="/profile" element={<ProfilePage />} />
-        <Route path="/checkout" element={<CheckoutPage />} />
-        <Route path="/order-success/:orderId" element={<OrderSuccessPage />} />
-        <Route path="/orders" element={<OrderHistoryPage />} />
-    </Route>
+        {/* Guest Routes */}
+        <Route element={<GuestRoute />}>
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/register" element={<RegisterPage />} />
+        </Route>
 
-    {/* Admin Routes */}
-    <Route element={<AdminRoute />}>
-        <Route path="/admin" element={<AdminDashboardPage />} />
-        <Route path="/admin/orders" element={<AdminOrdersPage />} />
-        <Route path="/admin/foods" element={<AdminFoodPage />} />
-    </Route>
+        {/* Customer Routes */}
+        <Route element={<ProtectedRoute />}>
+          <Route path="/menu" element={<MenuPage />} />
+          <Route path="/food/:id" element={<FoodDetailsPage />} />
+          <Route path="/profile" element={<ProfilePage />} />
+          <Route path="/checkout" element={<CheckoutPage />} />
+          <Route path="/order-success/:orderId" element={<OrderSuccessPage />} />
+          <Route path="/orders" element={<OrderHistoryPage />} />
+        </Route>
 
-</Route>
+        {/* Admin Routes */}
+        <Route element={<AdminRoute />}>
+          <Route path="/admin" element={<AdminDashboardPage />} />
+          <Route path="/admin/orders" element={<AdminOrdersPage />} />
+          <Route path="/admin/foods" element={<AdminFoodPage />} />
+        </Route>
+
+      </Route>
     </Routes>
   );
 }
