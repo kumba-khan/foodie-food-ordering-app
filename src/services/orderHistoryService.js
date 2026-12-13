@@ -31,3 +31,16 @@ export const getOrderHistory = async (userId) => {
 
   return data;
 };
+
+export const getOrderStatuses = async (userId) => {
+    const { data, error } = await supabase
+        .from('orders')
+        .select('id, status')
+        .eq('user_id', userId);
+
+    if (error) {
+        throw error;
+    }
+
+    return data;
+};

@@ -147,16 +147,17 @@ function AdminOrdersPage() {
                             <div className="overflow-x-auto">
                                 <table className="w-full min-w-[900px] text-left">
                                     <thead className="bg-gray-50 text-gray-600 text-sm">
-                                        <tr>
-                                            <th className="p-4">Order ID</th>
-                                            <th className="p-4">Customer</th>
-                                            <th className="p-4">Total</th>
-                                            <th className="p-4">Payment</th>
-                                            <th className="p-4">Date</th>
-                                            <th className="p-4">Status</th>
-                                        </tr>
-                                    </thead>
-
+    <tr>
+        <th className="p-4">Order ID</th>
+        <th className="p-4">Customer</th>
+        <th className="p-4">Delivery Address</th>
+        <th className="p-4">Phone</th>
+        <th className="p-4">Total</th>
+        <th className="p-4">Payment</th>
+        <th className="p-4">Date</th>
+        <th className="p-4">Status</th>
+    </tr>
+</thead>
                                     <tbody>
                                         {orders.map((order) => (
                                             <tr
@@ -174,6 +175,13 @@ function AdminOrdersPage() {
                                                     <p className="text-gray-500">
                                                         {order.email}
                                                     </p>
+                                                </td>
+                                                <td className="p-4 text-gray-600 max-w-xs">
+                                                    {order.delivery_address || 'No address provided'}
+                                                </td>
+
+                                                <td className="p-4 text-gray-600 whitespace-nowrap">
+                                                    {order.phone || 'No phone provided'}
                                                 </td>
 
                                                 <td className="p-4 font-semibold whitespace-nowrap">

@@ -1,6 +1,5 @@
 
-import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useEffect, useState } from 'react'; import { Link, useNavigate } from 'react-router-dom';
 
 import { useCart } from '../hooks/useCart';
 import { useAuth } from '../hooks/useAuth';
@@ -15,7 +14,7 @@ function CheckoutPage() {
     clearCart,
   } = useCart();
 
-  const { user } = useAuth();
+  const { user, profile } = useAuth();
   const navigate = useNavigate();
 
   const [deliveryAddress, setDeliveryAddress] = useState('');
@@ -26,9 +25,27 @@ function CheckoutPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
+  useEffect(() => {
+    if (profile) {
+      setDeliveryAddress(profile.delivery_address || '');
+      setPhone(profile.phone || '');
+    }
+  }, [profile]);
+
   const handleSubmit = async (event) => {
     event.preventDefault();
     setError('');
+
+    // Validate delivery address
+    if (!deliveryAddress.trim()) {
+      setError('Please enter your delivery address.');
+      return;
+    }
+
+    if (!/^\d{9}$/.test(phone)) {
+      setError('Please enter a valid 9-digit phone number.');
+      return;
+    }
 
     if (!user) {
       navigate('/login');
@@ -133,8 +150,11 @@ function CheckoutPage() {
                     id="phone"
                     type="tel"
                     value={phone}
-                    onChange={(event) => setPhone(event.target.value)}
-                    placeholder="Enter your phone number"
+                    onChange={(event) =>
+                      setPhone(event.target.value.replace(/\D/g, '').slice(0, 9))
+                    }
+                    placeholder="Enter your 9-digit phone number"
+                    maxLength={9}
                     required
                     className="w-full border border-gray-300 rounded-lg px-4 py-3 outline-none focus:ring-2 focus:ring-orange-500"
                   />

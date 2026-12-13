@@ -52,20 +52,29 @@ function LoginPage() {
     finishVerification();
   }, [searchParams, setSearchParams, logout, authLoading]);
 
-  const handleSubmit = async (event) => {
+  
+const handleSubmit = async (event) => {
     event.preventDefault();
     setError('');
     setLoading(true);
 
     try {
-      await login(email, password);
-      navigate('/');
+        const data = await login(email, password);
+
+        const role = data.profile?.role;
+
+        if (role === 'admin') {
+            navigate('/admin', { replace: true });
+        } else {
+            navigate('/', { replace: true });
+        }
     } catch (err) {
-      setError(err.message || 'Unable to sign in. Please try again.');
+        setError(err.message || 'Unable to sign in. Please try again.');
     } finally {
-      setLoading(false);
+        setLoading(false);
     }
-  };
+};
+
 
   return (
     <main className="min-h-screen bg-gray-100 flex items-center justify-center px-4 py-10">

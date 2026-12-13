@@ -1,7 +1,6 @@
 
 import { useEffect, useState } from 'react';
-import { Routes, Route, Outlet, useLocation } from 'react-router-dom';
-
+import { Routes, Route, Outlet, useLocation, Navigate } from 'react-router-dom';
 import Navbar from './components/Navbar';
 import FoodList from './components/FoodList';
 import Cart from './components/Cart';
@@ -20,11 +19,13 @@ import AdminRoute from './components/AdminRoute';
 import AdminOrdersPage from './pages/AdminOrdersPage';
 import AdminFoodPage from './pages/AdminFoodPage';
 import AdminDashboardPage from './pages/AdminDashboardPage';
+import HomePage from './pages/HomePage';
+import GuestRoute from './components/GuestRoute';
 
 import { useAuth } from "./hooks/useAuth";
 
 
-function HomePage() {
+function MenuPage() {
   const [foodItems, setFoodItems] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -202,14 +203,7 @@ function HomePage() {
 
         </div>
 
-        {/* Results Count */}
-        {!loading && !error && (
-          <p className="text-gray-600 mb-5">
-            Showing {filteredFoodItems.length}{' '}
-            {filteredFoodItems.length === 1 ? 'meal' : 'meals'}
-          </p>
-        )}
-
+        
         {/* Food Items */}
         {filteredFoodItems.length === 0 &&
           !loading &&
@@ -245,6 +239,29 @@ function HomePage() {
 }
 
 
+function StartPage() {
+  const { user, loading, isAdmin } = useAuth();
+
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        Loading...
+      </div>
+    );
+  }
+
+  if (!user) {
+    return <Navigate to="/register" replace />;
+  }
+
+  if (isAdmin) {
+    return <Navigate to="/admin" replace />;
+  }
+
+  return <HomePage />;
+}
+
+
 function AppLayout() {
   const { user, loading } = useAuth();
   const location = useLocation();
@@ -252,8 +269,7 @@ function AppLayout() {
   const isAuthPage =
     location.pathname === '/login' ||
     location.pathname === '/register';
-  const showNavbar =
-    !loading && !isAuthPage && (Boolean(user) || location.pathname === '/');
+ const showNavbar = !loading && !isAuthPage;
 
   return (
     <>
@@ -273,38 +289,32 @@ function App() {
   return (
     <Routes>
       <Route element={<AppLayout />}>
-        <Route path="/" element={<HomePage />} />
-        <Route path="/food/:id" element={<FoodDetailsPage />} />
 
+        {/* Starting Page */}
+        <Route path="/" element={<StartPage />} />
 
-        <Route path="/login" element={<LoginPage />} />
-        <Route path="/register" element={<RegisterPage />} />
+        {/* Guest Routes */}
+        <Route element={<GuestRoute />}>
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/register" element={<RegisterPage />} />
+        </Route>
 
+        {/* Customer Routes */}
         <Route element={<ProtectedRoute />}>
+          <Route path="/menu" element={<MenuPage />} />
+          <Route path="/food/:id" element={<FoodDetailsPage />} />
           <Route path="/profile" element={<ProfilePage />} />
           <Route path="/checkout" element={<CheckoutPage />} />
-          <Route
-            path="/order-success/:orderId"
-            element={<OrderSuccessPage />}
-          />
+          <Route path="/order-success/:orderId" element={<OrderSuccessPage />} />
           <Route path="/orders" element={<OrderHistoryPage />} />
         </Route>
-        
-{/* Admin Routes */}
-<Route element={<AdminRoute />}>
-    <Route
-        path="/admin"
-        element={<AdminDashboardPage />}
-    />
-    <Route
-        path="/admin/orders"
-        element={<AdminOrdersPage />}
-    />
-    <Route
-        path="/admin/foods"
-        element={<AdminFoodPage />}
-    />
-</Route>
+
+        {/* Admin Routes */}
+        <Route element={<AdminRoute />}>
+          <Route path="/admin" element={<AdminDashboardPage />} />
+          <Route path="/admin/orders" element={<AdminOrdersPage />} />
+          <Route path="/admin/foods" element={<AdminFoodPage />} />
+        </Route>
 
       </Route>
     </Routes>

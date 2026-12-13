@@ -116,16 +116,31 @@ export function AuthProvider({ children }) {
 
   // login function
 
-  const login = async (email, password) => {
+ 
+const login = async (email, password) => {
     const { data, error } = await supabase.auth.signInWithPassword({
-      email,
-      password,
+        email,
+        password,
     });
 
     if (error) throw error;
 
-    return data;
-  };
+    const { data: userProfile, error: profileError } = await supabase
+        .from('profiles')
+        .select('role')
+        .eq('id', data.user.id)
+        .maybeSingle();
+
+    if (profileError) throw profileError;
+
+    setProfile(userProfile);
+
+    return {
+        ...data,
+        profile: userProfile,
+    };
+};
+
 
   // logout function
 
