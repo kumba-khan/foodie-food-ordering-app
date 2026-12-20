@@ -3,6 +3,9 @@ import { useEffect, useRef, useState } from 'react';
 import { AuthContext } from './AuthContext';
 import { supabase } from '../lib/supabaseClient';
 
+const SESSION_DURATION = 24 * 60 * 60 * 1000;
+const SESSION_KEY = 'foodie-session-started-at';
+
 export function AuthProvider({ children }) {
   // States
 
@@ -10,6 +13,26 @@ export function AuthProvider({ children }) {
   const [loading, setLoading] = useState(true);
   const [profile, setProfile] = useState(null);
   const profileRequest = useRef(0);
+
+  // Check whether the 24-hour session has expired
+const isSessionExpired = () => {
+    const sessionStartedAt = localStorage.getItem(SESSION_KEY);
+
+    if (!sessionStartedAt) return false;
+
+    const elapsedTime = Date.now() - Number(sessionStartedAt);
+
+    return elapsedTime >= SESSION_DURATION;
+};
+
+// Clear the session and redirect to registration
+const expireSession = async () => {
+    localStorage.removeItem(SESSION_KEY);
+
+    await supabase.auth.signOut();
+
+    window.location.replace('/login');
+};
 
   // fetchProfile function
 
@@ -44,19 +67,43 @@ export function AuthProvider({ children }) {
         console.error('Error getting session:', error);
       }
 
-      if (mounted) {
-        const currentUser = data?.session?.user ?? null;
+     if (mounted) {
+    const currentUser = data?.session?.user ?? null;
 
-        setUser(currentUser);
+    if (currentUser) {
+        let sessionStartedAt = localStorage.getItem(SESSION_KEY);
 
-        if (currentUser) {
-          await fetchProfile(currentUser.id);
-        } else {
-          setProfile(null);
+        // Start tracking existing sessions that don't have a timestamp
+        if (!sessionStartedAt) {
+            sessionStartedAt = Date.now().toString();
+            localStorage.setItem(SESSION_KEY, sessionStartedAt);
         }
 
+        // Check whether the session has expired
+        if (isSessionExpired()) {
+            await expireSession();
+
+            if (mounted) {
+                setUser(null);
+                setProfile(null);
+                setLoading(false);
+            }
+
+            return;
+        }
+
+        setUser(currentUser);
+        await fetchProfile(currentUser.id);
+    } else {
+        localStorage.removeItem(SESSION_KEY);
+        setUser(null);
+        setProfile(null);
+    }
+
+    if (mounted) {
         setLoading(false);
-      }
+    }
+}
     };
 
     getInitialSession();
@@ -95,6 +142,61 @@ export function AuthProvider({ children }) {
     };
   }, []);
 
+  // Automatically expire the session after 24 hours
+useEffect(() => {
+    if (!user) return;
+
+    let timeoutId;
+    let isExpiring = false;
+
+    const checkSessionExpiry = () => {
+        if (isExpiring) return;
+
+        let sessionStartedAt = localStorage.getItem(SESSION_KEY);
+
+        if (!sessionStartedAt) {
+            sessionStartedAt = Date.now().toString();
+            localStorage.setItem(SESSION_KEY, sessionStartedAt);
+        }
+
+        const elapsedTime = Date.now() - Number(sessionStartedAt);
+        const remainingTime = SESSION_DURATION - elapsedTime;
+
+        if (remainingTime <= 0) {
+            isExpiring = true;
+            expireSession();
+            return;
+        }
+
+        clearTimeout(timeoutId);
+
+        timeoutId = setTimeout(() => {
+            isExpiring = true;
+            expireSession();
+        }, remainingTime);
+    };
+
+    // Check immediately when the effect runs
+    checkSessionExpiry();
+
+    // Check again when the user returns to the browser tab
+    const handleVisibilityChange = () => {
+        if (document.visibilityState === 'visible') {
+            checkSessionExpiry();
+        }
+    };
+
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+
+    return () => {
+        clearTimeout(timeoutId);
+        document.removeEventListener(
+            'visibilitychange',
+            handleVisibilityChange
+        );
+    };
+}, [user]);
+
   // register function
 
   const register = async ({ fullName, email, password }) => {
@@ -125,6 +227,9 @@ const login = async (email, password) => {
 
     if (error) throw error;
 
+    // start a new 24hours session
+    localStorage.setItem(SESSION_KEY, Date.now().toString());
+
     const { data: userProfile, error: profileError } = await supabase
         .from('profiles')
         .select('role')
@@ -145,10 +250,12 @@ const login = async (email, password) => {
   // logout function
 
   const logout = async () => {
+    localStorage.removeItem(SESSION_KEY);
+
     const { error } = await supabase.auth.signOut();
 
     if (error) throw error;
-  };
+};
 
   const role = profile?.role ?? null;
   const isAdmin = role === 'admin';
