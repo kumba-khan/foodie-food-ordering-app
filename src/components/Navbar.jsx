@@ -1,5 +1,5 @@
 
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, NavLink ,useNavigate } from 'react-router-dom';
 import { useCart } from '../hooks/useCart';
 import { useAuth } from '../hooks/useAuth';
 
@@ -32,49 +32,69 @@ function Navbar() {
                 </Link>
 
                 {/* Main Navigation */}
-                <div className="flex flex-wrap items-center justify-center gap-5 md:gap-8 text-sm font-medium text-gray-300">
+                
+{/* Main Navigation */}
+<div className="flex flex-wrap items-center justify-center gap-5 md:gap-8 text-sm font-medium text-gray-300">
 
-                    {!loading && user && isAdmin ? (
-                        <>
-                            <Link to="/admin" className="hover:text-orange-400 transition">
-                                Dashboard
-                            </Link>
-                            <Link to="/menu" className="hover:text-orange-400 transition">
-                                Menu
-                            </Link>
+    {!loading && user && isAdmin ? (
+        <>
+            <NavLink to="/admin" end className={({ isActive }) =>
+                `${isActive ? 'text-yellow-400' : 'text-gray-300'} hover:text-yellow-400 transition`
+            }>
+                Dashboard
+            </NavLink>
 
-                            <Link to="/admin/foods" className="hover:text-orange-400 transition">
-                                Manage Foods
-                            </Link>
+            <NavLink to="/menu" className={({ isActive }) =>
+                `${isActive ? 'text-yellow-400' : 'text-gray-300'} hover:text-yellow-400 transition`
+            }>
+                Menu
+            </NavLink>
 
-                            <Link to="/admin/orders" className="hover:text-orange-400 transition">
-                                Manage Orders
-                            </Link>
-                        </>
-                    ) : (
-                        <>
-                            <Link to="/" className="hover:text-orange-400 transition">
-                                Home
-                            </Link>
+            <NavLink to="/admin/foods" className={({ isActive }) =>
+                `${isActive ? 'text-yellow-400' : 'text-gray-300'} hover:text-yellow-400 transition`
+            }>
+                Manage Foods
+            </NavLink>
 
-                            <Link to="/menu" className="hover:text-orange-400 transition">
-                                Menu
-                            </Link>
+            <NavLink to="/admin/orders" className={({ isActive }) =>
+                `${isActive ? 'text-yellow-400' : 'text-gray-300'} hover:text-yellow-400 transition`
+            }>
+                Manage Orders
+            </NavLink>
+        </>
+    ) : (
+        <>
+            <NavLink to="/" end className={({ isActive }) =>
+                `${isActive ? 'text-yellow-400' : 'text-gray-300'} hover:text-yellow-400 transition`
+            }>
+                Home
+            </NavLink>
 
-                            {!loading && user && (
-                                <>
-                                    <Link to="/orders" className="hover:text-orange-400 transition">
-                                        My Orders
-                                    </Link>
+            <NavLink to="/menu" className={({ isActive }) =>
+                `${isActive ? 'text-yellow-400' : 'text-gray-300'} hover:text-yellow-400 transition`
+            }>
+                Menu
+            </NavLink>
 
-                                    <Link to="/profile" className="hover:text-orange-400 transition">
-                                        Profile
-                                    </Link>
-                                </>
-                            )}
-                        </>
-                    )}
-                </div>
+            {!loading && user && (
+                <>
+                    <NavLink to="/orders" className={({ isActive }) =>
+                        `${isActive ? 'text-yellow-400' : 'text-gray-300'} hover:text-yellow-400 transition`
+                    }>
+                        My Orders
+                    </NavLink>
+
+                    <NavLink to="/profile" className={({ isActive }) =>
+                        `${isActive ? 'text-yellow-400' : 'text-gray-300'} hover:text-yellow-400 transition`
+                    }>
+                        Profile
+                    </NavLink>
+                </>
+            )}
+        </>
+    )}
+</div>
+
 
                 {/* Account and Cart */}
                 <div className="flex items-center gap-4">
