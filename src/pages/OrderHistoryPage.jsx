@@ -138,7 +138,7 @@ function OrderHistoryPage() {
                         </p>
 
                         <Link
-                            to="/"
+                            to="/menu"
                             className="inline-block mt-5 bg-orange-500 text-white px-6 py-3 rounded-lg hover:bg-orange-600 transition"
                         >
                             Explore Menu
