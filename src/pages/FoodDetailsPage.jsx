@@ -1,12 +1,16 @@
 
 import { useEffect, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 
-import { getFoodItemById } from "../services/foodService";import { useCart } from '../hooks/useCart';
+import { getFoodItemById } from '../services/foodService';
+import { useCart } from '../hooks/useCart';
+import { useAuth } from '../hooks/useAuth';
 
 function FoodDetailsPage() {
   const { id } = useParams();
-  const { addToCart } = useCart();
+const { addToCart } = useCart();
+const { user, loading: authLoading } = useAuth();
+const navigate = useNavigate();
 
   const [food, setFood] = useState(null);
   const [quantity, setQuantity] = useState(1);
@@ -42,9 +46,16 @@ function FoodDetailsPage() {
   };
 
   const handleAddToCart = () => {
-    addToCart(food, quantity);
-    setAdded(true);
-  };
+  if (authLoading) return;
+
+  if (!user) {
+    navigate('/login');
+    return;
+  }
+
+  addToCart(food, quantity);
+  setAdded(true);
+};
 
   if (loading) {
     return (
