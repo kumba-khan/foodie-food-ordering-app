@@ -1,12 +1,52 @@
-
-import { Link } from 'react-router-dom';
+import { useEffect, useRef, useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import { useCart } from '../hooks/useCart';
+import { useAuth } from '../hooks/useAuth';
 
 function FoodCard({ food, index }) {
   const { addToCart } = useCart();
+  const { user, loading } = useAuth();
+  const navigate = useNavigate();
+
+  const [showSuccess, setShowSuccess] = useState(false);
+  const successTimeout = useRef(null);
+
+  const handleAddToCart = () => {
+    // Prevent adding items while authentication is loading.
+    if (loading) return;
+
+    // Redirect guests to login.
+    if (!user) {
+      navigate('/login');
+      return;
+    }
+
+    // Add food for authenticated users.
+    addToCart(food);
+
+    setShowSuccess(true);
+
+    clearTimeout(successTimeout.current);
+
+    successTimeout.current = setTimeout(() => {
+      setShowSuccess(false);
+    }, 2500);
+  };
+
+  useEffect(() => {
+    return () => clearTimeout(successTimeout.current);
+  }, []);
 
   return (
     <article className="bg-white rounded-xl shadow-md overflow-hidden hover:shadow-xl transition">
+      {showSuccess && (
+        <div
+          role="status"
+          className="fixed top-5 right-5 z-50 bg-green-600 text-white px-5 py-3 rounded-lg shadow-lg animate-pulse"
+        >
+          ✓ Added successfully to cart!
+        </div>
+      )}
 
       {/* Food Image */}
       <Link to={`/food/${food.id}`}>
@@ -23,7 +63,6 @@ function FoodCard({ food, index }) {
       </Link>
 
       <div className="p-5">
-
         <span className="text-sm text-orange-600 font-semibold">
           {food.category}
         </span>
@@ -40,19 +79,17 @@ function FoodCard({ food, index }) {
         </p>
 
         <div className="flex items-center justify-between mt-5">
-
           <span className="text-lg font-bold text-orange-600">
             {Number(food.price).toFixed(2)}
           </span>
 
           <button
             type="button"
-            onClick={() => addToCart(food)}
+            onClick={handleAddToCart}
             className="bg-orange-500 text-white px-5 py-2 rounded-lg hover:bg-orange-600 transition"
           >
             Add to Cart
           </button>
-
         </div>
 
         {/* View Details */}
@@ -62,7 +99,6 @@ function FoodCard({ food, index }) {
         >
           View Details →
         </Link>
-
       </div>
     </article>
   );
