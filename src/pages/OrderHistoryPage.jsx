@@ -6,38 +6,47 @@ import { useAuth } from '../hooks/useAuth';
 import {
     getOrderHistory,
     getOrderStatuses,
+    cancelCustomerOrder,
 } from '../services/orderHistoryService';
 import OrderTracking from '../components/OrderTracking';
-
 
 function OrderHistoryPage() {
     const getStatusStyle = (status) => {
         switch (status) {
             case 'Pending':
                 return 'bg-orange-100 text-orange-700';
-
             case 'Confirmed':
                 return 'bg-blue-100 text-blue-700';
-
             case 'Preparing':
                 return 'bg-purple-100 text-purple-700';
-
             case 'Delivered':
                 return 'bg-green-100 text-green-700';
-
             case 'Cancelled':
                 return 'bg-red-100 text-red-700';
-
             default:
                 return 'bg-gray-100 text-gray-700';
         }
     };
+
     const { user } = useAuth();
 
     const [orders, setOrders] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState('');
     const [expandedOrder, setExpandedOrder] = useState(null);
+    const [cancellingOrder, setCancellingOrder] = useState(null);
+    const [cancelError, setCancelError] = useState('');
+    const [cancelSuccess, setCancelSuccess] = useState('');
+
+    useEffect(() => {
+        if (!cancelSuccess) return;
+
+        const timeoutId = setTimeout(() => {
+            setCancelSuccess('');
+        }, 4000);
+
+        return () => clearTimeout(timeoutId);
+    }, [cancelSuccess]);
 
     useEffect(() => {
         if (!user?.id) {
@@ -98,6 +107,40 @@ function OrderHistoryPage() {
         };
     }, [user?.id]);
 
+    const handleCancelOrder = async (orderId) => {
+        const confirmed = window.confirm(
+            'Are you sure you want to cancel this order? This action cannot be undone.'
+        );
+
+        if (!confirmed) {
+            return;
+        }
+
+        setCancellingOrder(orderId);
+        setCancelError('');
+        setCancelSuccess('');
+
+        try {
+            await cancelCustomerOrder(orderId);
+
+            setOrders((currentOrders) =>
+                currentOrders.filter((order) => order.id !== orderId)
+            );
+
+            setCancelSuccess(
+                `Order ${orderId.slice(0, 8)} has been cancelled successfully.`
+            );
+        } catch (err) {
+            console.error('Error cancelling order:', err);
+
+            setCancelError(
+                err.message || 'Unable to cancel this order. Please try again.'
+            );
+        } finally {
+            setCancellingOrder(null);
+        }
+    };
+
     if (loading) {
         return (
             <main className="min-h-screen flex items-center justify-center">
@@ -122,10 +165,23 @@ function OrderHistoryPage() {
                     <h1 className="text-3xl font-bold text-gray-800">
                         My Order History
                     </h1>
+
                     <p className="text-gray-500 mt-2">
                         View your previous orders and their details.
                     </p>
                 </div>
+
+                {cancelSuccess && (
+                    <div className="mb-5 p-4 rounded-lg bg-green-100 text-green-700">
+                        {cancelSuccess}
+                    </div>
+                )}
+
+                {cancelError && (
+                    <div className="mb-5 p-4 rounded-lg bg-red-100 text-red-700">
+                        {cancelError}
+                    </div>
+                )}
 
                 {orders.length === 0 ? (
                     <div className="bg-white rounded-xl shadow-sm p-8 text-center">
@@ -181,6 +237,7 @@ function OrderHistoryPage() {
                                             Total Amount: D{Number(order.total_amount).toFixed(2)}
                                         </p>
                                     </div>
+
                                     <button
                                         onClick={() =>
                                             setExpandedOrder(
@@ -189,14 +246,16 @@ function OrderHistoryPage() {
                                         }
                                         className="text-orange-600 font-medium text-sm hover:text-orange-700"
                                     >
-                                        {expandedOrder === order.id ? 'Hide Details ▲' : 'View Details ▼'}
+                                        {expandedOrder === order.id
+                                            ? 'Hide Details ▲'
+                                            : 'View Details ▼'}
                                     </button>
                                 </div>
 
                                 {expandedOrder === order.id && (
-
                                     <div className="space-y-4">
                                         <OrderTracking status={order.status} />
+
                                         {order.order_items.map((item) => (
                                             <div
                                                 key={item.id}
@@ -235,6 +294,21 @@ function OrderHistoryPage() {
                                         <strong>Delivery address:</strong> {order.delivery_address}
                                     </p>
                                 </div>
+
+                                {(order.status === 'Pending' ||
+                                    order.status === 'Confirmed') && (
+                                        <div className="mt-5 flex justify-end">
+                                            <button
+                                                onClick={() => handleCancelOrder(order.id)}
+                                                disabled={cancellingOrder === order.id}
+                                                className="bg-red-600 text-white px-5 py-2 rounded-lg hover:bg-red-700 transition disabled:opacity-50 disabled:cursor-not-allowed"
+                                            >
+                                                {cancellingOrder === order.id
+                                                    ? 'Cancelling...'
+                                                    : 'Cancel Order'}
+                                            </button>
+                                        </div>
+                                    )}
 
                             </div>
                         ))}

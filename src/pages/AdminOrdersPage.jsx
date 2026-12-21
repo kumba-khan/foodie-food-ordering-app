@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import {
     getAllOrders,
     updateOrderStatus,
+    deleteCancelledOrder,
 } from '../services/adminOrderService';
 
 function AdminOrdersPage() {
@@ -10,6 +11,8 @@ function AdminOrdersPage() {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState('');
     const [updatingOrder, setUpdatingOrder] = useState(null);
+    const [deletingOrder, setDeletingOrder] = useState(null);
+    const [success, setSuccess] = useState('');
 
     const handleStatusChange = async (orderId, newStatus) => {
         try {
@@ -33,6 +36,37 @@ function AdminOrdersPage() {
             setError('Unable to update order status. Please try again.');
         } finally {
             setUpdatingOrder(null);
+        }
+    };
+
+    const handleDeleteOrder = async (orderId) => {
+        const confirmed = window.confirm(
+            'Are you sure you want to permanently delete this cancelled order? This action cannot be undone.'
+        );
+
+        if (!confirmed) return;
+
+        try {
+            setDeletingOrder(orderId);
+            setError('');
+            setSuccess('');
+
+            await deleteCancelledOrder(orderId);
+
+            setOrders((currentOrders) =>
+                currentOrders.filter((order) => order.id !== orderId)
+            );
+
+            setSuccess('Cancelled order deleted successfully.');
+
+            setTimeout(() => {
+                setSuccess('');
+            }, 4000);
+        } catch (err) {
+            console.error('Error deleting cancelled order:', err);
+            setError('Unable to delete this order. Please try again.');
+        } finally {
+            setDeletingOrder(null);
         }
     };
 
@@ -74,6 +108,11 @@ function AdminOrdersPage() {
             <h1 className="text-2xl font-bold text-gray-800 mb-6">
                 Order Management
             </h1>
+            {success && (
+                <p className="mb-4 rounded-lg bg-green-100 p-3 text-green-700">
+                    {success}
+                </p>
+            )}
 
             {loading ? (
                 <p className="text-gray-600">Loading orders...</p>
@@ -145,19 +184,19 @@ function AdminOrdersPage() {
                             </p>
                         ) : (
                             <div className="overflow-x-auto">
-                                <table className="w-full min-w-[900px] text-left">
-                                    <thead className="bg-gray-50 text-gray-600 text-sm">
-    <tr>
-        <th className="p-4">Order ID</th>
-        <th className="p-4">Customer</th>
-        <th className="p-4">Delivery Address</th>
-        <th className="p-4">Phone</th>
-        <th className="p-4">Total</th>
-        <th className="p-4">Payment</th>
-        <th className="p-4">Date</th>
-        <th className="p-4">Status</th>
-    </tr>
-</thead>
+                                <table className="w-full min-w-[1000px] text-left">                                    <thead className="bg-gray-50 text-gray-600 text-sm">
+                                    <tr>
+                                        <th className="p-4">Order ID</th>
+                                        <th className="p-4">Customer</th>
+                                        <th className="p-4">Delivery Address</th>
+                                        <th className="p-4">Phone</th>
+                                        <th className="p-4">Total</th>
+                                        <th className="p-4">Payment</th>
+                                        <th className="p-4">Date</th>
+                                        <th className="p-4">Status</th>
+                                        <th className="p-4">Actions</th>
+                                    </tr>
+                                </thead>
                                     <tbody>
                                         {orders.map((order) => (
                                             <tr
@@ -219,6 +258,18 @@ function AdminOrdersPage() {
                                                         <p className="text-xs text-gray-500 mt-1">
                                                             Updating...
                                                         </p>
+                                                    )}
+
+                                                </td>
+                                                <td className="p-4">
+                                                    {order.status === 'Cancelled' && (
+                                                        <button
+                                                            onClick={() => handleDeleteOrder(order.id)}
+                                                            disabled={deletingOrder === order.id}
+                                                            className="rounded-lg bg-red-600 px-3 py-2 text-sm font-medium text-white hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-50"
+                                                        >
+                                                            {deletingOrder === order.id ? 'Deleting...' : 'Delete'}
+                                                        </button>
                                                     )}
                                                 </td>
                                             </tr>
