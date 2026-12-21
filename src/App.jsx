@@ -1,27 +1,35 @@
 
-import { useEffect, useState } from 'react';
+// React imports
+import { lazy, Suspense, useEffect, useState } from 'react';
+
+// React Router imports
 import { Routes, Route, Outlet, useLocation, Navigate } from 'react-router-dom';
+
+// Components
 import Navbar from './components/Navbar';
 import FoodList from './components/FoodList';
 import Cart from './components/Cart';
 import ProtectedRoute from './components/ProtectedRoute';
-
-import LoginPage from './pages/LoginPage';
-import RegisterPage from './pages/RegisterPage';
-import ProfilePage from './pages/ProfilePage';
-
-import { getFoodItems } from './services/foodService';
-import CheckoutPage from './pages/CheckoutPage';
-import OrderSuccessPage from './pages/OrderSuccessPage';
-import OrderHistoryPage from './pages/OrderHistoryPage';
-import FoodDetailsPage from './pages/FoodDetailsPage';
 import AdminRoute from './components/AdminRoute';
-import AdminOrdersPage from './pages/AdminOrdersPage';
-import AdminFoodPage from './pages/AdminFoodPage';
-import AdminDashboardPage from './pages/AdminDashboardPage';
-import HomePage from './pages/HomePage';
 import GuestRoute from './components/GuestRoute';
 
+// Lazy-loaded pages
+const LoginPage = lazy(() => import('./pages/LoginPage'));
+const RegisterPage = lazy(() => import('./pages/RegisterPage'));
+const ProfilePage = lazy(() => import('./pages/ProfilePage'));
+
+const CheckoutPage = lazy(() => import('./pages/CheckoutPage'));
+const OrderSuccessPage = lazy(() => import('./pages/OrderSuccessPage'));
+const OrderHistoryPage = lazy(() => import('./pages/OrderHistoryPage'));
+const FoodDetailsPage = lazy(() => import('./pages/FoodDetailsPage'));
+
+const AdminOrdersPage = lazy(() => import('./pages/AdminOrdersPage'));
+const AdminFoodPage = lazy(() => import('./pages/AdminFoodPage'));
+const AdminDashboardPage = lazy(() => import('./pages/AdminDashboardPage'));
+const HomePage = lazy(() => import('./pages/HomePage'));
+
+// Services and hooks
+import { getFoodItems } from './services/foodService';
 import { useAuth } from "./hooks/useAuth";
 
 
@@ -203,7 +211,7 @@ function MenuPage() {
 
         </div>
 
-        
+
         {/* Food Items */}
         {filteredFoodItems.length === 0 &&
           !loading &&
@@ -240,36 +248,13 @@ function MenuPage() {
 
 
 function StartPage() {
-  const { user, loading, isAdmin } = useAuth();
-
-  if (loading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center">
-        Loading...
-      </div>
-    );
-  }
-
-  if (!user) {
-    return <Navigate to="/register" replace />;
-  }
-
-  if (isAdmin) {
-    return <Navigate to="/admin" replace />;
-  }
-
   return <HomePage />;
 }
 
 
 function AppLayout() {
-  const { user, loading } = useAuth();
-  const location = useLocation();
-
-  const isAuthPage =
-    location.pathname === '/login' ||
-    location.pathname === '/register';
- const showNavbar = !loading && !isAuthPage;
+  const { loading } = useAuth();
+const showNavbar = !loading;
 
   return (
     <>
@@ -287,11 +272,20 @@ function AppLayout() {
 
 function App() {
   return (
+    <Suspense fallback={<div className="min-h-screen flex items-center justify-center text-gray-600">
+      Loading page...
+      </div>
+    }
+    >
     <Routes>
-      <Route element={<AppLayout />}>
+      <Route element={<AppLayout />}
+      >
 
-        {/* Starting Page */}
+        {/* public Routes */}
         <Route path="/" element={<StartPage />} />
+
+
+
 
         {/* Guest Routes */}
         <Route element={<GuestRoute />}>
@@ -301,8 +295,8 @@ function App() {
 
         {/* Customer Routes */}
         <Route element={<ProtectedRoute />}>
-          <Route path="/menu" element={<MenuPage />} />
-          <Route path="/food/:id" element={<FoodDetailsPage />} />
+        <Route path="/menu" element={<MenuPage />} />
+        <Route path="/food/:id" element={<FoodDetailsPage />} />
           <Route path="/profile" element={<ProfilePage />} />
           <Route path="/checkout" element={<CheckoutPage />} />
           <Route path="/order-success/:orderId" element={<OrderSuccessPage />} />
@@ -318,6 +312,7 @@ function App() {
 
       </Route>
     </Routes>
+    </Suspense>
   );
 }
 
