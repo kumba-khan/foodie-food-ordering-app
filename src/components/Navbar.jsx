@@ -17,8 +17,8 @@ function Navbar() {
         }
     };
 
-    return (
-        <header className="bg-[#090700] text-white">
+    return (       
+ <header className="sticky top-0 z-50 bg-[#090700] text-white shadow-md">
             <nav className="max-w-7xl mx-auto px-6 md:px-10 py-6 flex flex-wrap items-center justify-between gap-5">
 
                 {/* Logo */}
