@@ -73,12 +73,12 @@ function Cart() {
               </button>
             </div>
           ) : (
-            <div className="space-y-6">
+            <div className="space-y-3">
 
               {cartItems.map((item) => (
                 <div
                   key={item.id}
-                  className="flex gap-4 border-b pb-5"
+                  className="flex gap-3 border-b pb-3"
                 >
 
                   <img
@@ -146,7 +146,7 @@ function Cart() {
           <div className="border-t p-6">
 
             {/* Cost breakdown */}
-            <div className="space-y-3 mb-5">
+            <div className="space-y-2 mb-4">
 
               <div className="flex justify-between text-gray-600">
                 <span>Subtotal:</span>
