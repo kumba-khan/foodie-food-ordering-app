@@ -5,13 +5,13 @@ import { lazy, Suspense } from 'react';
 // React Router imports
 import { Routes, Route, Outlet } from 'react-router-dom';
 
-
 // Components
 import Navbar from './components/Navbar';
 import Cart from './components/Cart';
 import ProtectedRoute from './components/ProtectedRoute';
 import AdminRoute from './components/AdminRoute';
 import GuestRoute from './components/GuestRoute';
+
 
 import { useAuth } from './hooks/useAuth';
 

@@ -82,10 +82,9 @@ function CheckoutPage() {
   if (cartItems.length === 0) {
     return (
       <main className="min-h-screen bg-gray-100 flex items-center justify-center px-4">
-        <div className="bg-white rounded-2xl shadow-lg p-8 text-center max-w-md w-full">
-          <h2 className="text-2xl font-bold text-gray-800">
-            Your cart is empty
-          </h2>
+        <div className="rounded-2xl shadow-lg p-8 text-center max-w-md w-full">          <h2 className="text-2xl font-bold text-gray-800">
+          Your cart is empty
+        </h2>
 
           <p className="text-gray-500 mt-3">
             Add some delicious meals before checking out.

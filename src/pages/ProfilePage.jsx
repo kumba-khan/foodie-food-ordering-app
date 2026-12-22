@@ -78,9 +78,10 @@ function ProfilePage() {
     }
   };
 
+
   return (
-    <main className="min-h-screen bg-gray-100 px-4 py-10">
-      <div className="max-w-2xl mx-auto bg-white rounded-2xl shadow-lg p-8">
+    <main className="min-h-screen bg-[#FAF6F0] px-4 py-10">
+      <div className="max-w-2xl mx-auto bg-[#FAF6F0] rounded-4xl shadow-lg p-8">
 
         <h1 className="text-3xl font-bold text-orange-600 text-center">
           Foodie

@@ -78,24 +78,22 @@ function MenuPage() {
     sortOrder !== 'default';
 
   return (
-    <div className="min-h-screen bg-gray-100">
-
+    <div className="min-h-screen bg-[#FAF6F0]">
       <main id="menu" className="max-w-7xl mx-auto px-6 py-10">
 
         {/* Page Heading */}
         <div className="mb-8">
-          <h2 className="text-3xl font-bold text-gray-800">
+          <h2 className="text-3xl font-bold text-gray-900">
             Explore Our Menu
           </h2>
 
-          <p className="text-gray-500 mt-2">
+          <p className="text-gray-600 mt-2">
             Discover delicious meals prepared just for you.
           </p>
         </div>
 
         {/* Search and Filters */}
-        <div className="bg-white rounded-xl shadow-sm p-5 mb-8">
-
+<div className="bg-white rounded-xl shadow-sm border border-[#E7E1D8] p-5 mb-8">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
 
             {/* Search */}

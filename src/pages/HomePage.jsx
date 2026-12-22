@@ -22,7 +22,7 @@ function HomePage() {
                 const data = await getFoodItems();
 
                 if (isMounted) {
-                    setFeaturedFoods(data.slice(0, 4));
+                    setFeaturedFoods(data);
                 }
             } catch (err) {
                 console.error('Error fetching featured meals:', err);
@@ -174,69 +174,61 @@ function HomePage() {
             </section>
 
             {/* Featured Meals Section */}
-<section className="bg-[#090700] text-white py-16 px-6 md:px-10">                <div className="max-w-7xl mx-auto">
+            <section className="bg-[#090700] text-white py-16 px-6 md:px-10">                <div className="max-w-7xl mx-auto">
 
-                    <div className="text-center mb-10">
-                        <p className="inline-flex items-center gap-3 text-orange-400 font-bold uppercase tracking-[0.25em] text-base sm:text-lg italic">
-    <span className="text-orange-500 text-2xl">❧</span>
-    <span className="drop-shadow-[0_0_10px_rgba(249,115,22,0.35)]">
-        Explore Our Menu
-    </span>
-    <span className="text-orange-500 text-2xl scale-x-[-1]">❧</span>
-</p>
+                <div className="text-center mb-10">
+                    <p className="inline-flex items-center gap-3 text-orange-400 font-bold uppercase tracking-[0.25em] text-base sm:text-lg italic">
+                        <span className="text-orange-500 text-2xl">❧</span>
+                        <span className="drop-shadow-[0_0_10px_rgba(249,115,22,0.35)]">
+                            Explore Our Menu
+                        </span>
+                        <span className="text-orange-500 text-2xl scale-x-[-1]">❧</span>
+                    </p>
 
-                        <h2 className="text-3xl md:text-4xl font-bold mt-3 text-white">
-                            Our Featured Meals
-                        </h2>
-                        <p className="text-gray-400 mt-3">
-                            Discover delicious meals prepared just for you.
-                        </p>
-                    </div>
-
-                    {/* Loading State */}
-                    {loading && (
-                        <p className="text-center py-10 text-gray-400">                            Loading delicious meals...
-                        </p>
-                    )}
-
-                    {/* Error State */}
-                    {!loading && error && (
-                        <p className="text-center py-10 text-red-600">
-                            {error}
-                        </p>
-                    )}
-
-                    {/* Empty State */}
-                    {!loading && !error && featuredFoods.length === 0 && (
-                        <p className="text-center py-10 text-gray-400">
-                            No meals are currently available.
-                        </p>
-                    )}
-
-                    {/* Food Cards */}
-                    {!loading && !error && featuredFoods.length > 0 && (
-                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-                            {featuredFoods.map((food, index) => (
-                                <FoodCard
-                                    key={food.id}
-                                    food={food}
-                                    index={index}
-                                />
-                            ))}
-                        </div>
-                    )}
-
-                    {/* View Full Menu */}
-                    <div className="text-center mt-12">
-                        <Link
-                            to="/menu"
-                            className="inline-block bg-orange-500 hover:bg-orange-600 text-white px-8 py-3 rounded-lg font-semibold transition"
-                        >
-                            View Full Menu →
-                        </Link>
-                    </div>
-
+                    <h2 className="text-3xl md:text-4xl font-bold mt-3 text-white">
+                        Our Full Menu
+                    </h2>
+                    <p className="text-gray-400 mt-3">
+                        Discover delicious meals prepared just for you.
+                    </p>
                 </div>
+
+                {/* Loading State */}
+                {loading && (
+                    <p className="text-center py-10 text-gray-400">                            Loading delicious meals...
+                    </p>
+                )}
+
+                {/* Error State */}
+                {!loading && error && (
+                    <p className="text-center py-10 text-red-600">
+                        {error}
+                    </p>
+                )}
+
+                {/* Empty State */}
+                {!loading && !error && featuredFoods.length === 0 && (
+                    <p className="text-center py-10 text-gray-400">
+                        No meals are currently available.
+                    </p>
+                )}
+
+                {/* Food Cards */}
+                {!loading && !error && featuredFoods.length > 0 && (
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                        {featuredFoods.map((food, index) => (
+                            <FoodCard
+                                key={food.id}
+                                food={food}
+                                index={index}
+                            />
+                        ))}
+                    </div>
+                )}
+
+
+
+            </div>
             </section>
 
             {/* Benefits Section */}

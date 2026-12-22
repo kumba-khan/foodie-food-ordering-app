@@ -158,8 +158,8 @@ function OrderHistoryPage() {
     }
 
     return (
-        <main className="min-h-screen bg-gray-100 px-4 py-10">
-            <div className="max-w-5xl mx-auto">
+        <main className="min-h-screen bg-[#FAF6F0] px-4 py-10">
+            <div className="max-w-5xl bg-[#FAF6F0] mx-auto">
 
                 <div className="mb-8">
                     <h1 className="text-3xl font-bold text-gray-800">

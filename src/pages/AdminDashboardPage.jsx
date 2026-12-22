@@ -56,6 +56,7 @@ function AdminDashboardPage() {
                 icon: '🍽️',
                 color: 'text-gray-800',
                 accent: 'bg-orange-100',
+                to: '/admin/foods',
             },
             {
                 title: 'Available Meals',
@@ -63,6 +64,7 @@ function AdminDashboardPage() {
                 icon: '✓',
                 color: 'text-green-600',
                 accent: 'bg-green-100',
+                to: '/admin/foods',
             },
             {
                 title: 'Unavailable Meals',
@@ -70,6 +72,7 @@ function AdminDashboardPage() {
                 icon: '✕',
                 color: 'text-red-600',
                 accent: 'bg-red-100',
+                to: '/admin/foods',
             },
             {
                 title: 'Total Orders',
@@ -77,6 +80,7 @@ function AdminDashboardPage() {
                 icon: '🛍️',
                 color: 'text-gray-800',
                 accent: 'bg-blue-100',
+                to: '/admin/orders',
             },
             {
                 title: 'Pending Orders',
@@ -84,6 +88,7 @@ function AdminDashboardPage() {
                 icon: '◷',
                 color: 'text-yellow-600',
                 accent: 'bg-yellow-100',
+                to: '/admin/orders',
             },
             {
                 title: 'Preparing Orders',
@@ -91,6 +96,7 @@ function AdminDashboardPage() {
                 icon: '♨',
                 color: 'text-blue-600',
                 accent: 'bg-blue-100',
+                to: '/admin/orders',
             },
             {
                 title: 'Delivered Orders',
@@ -98,6 +104,7 @@ function AdminDashboardPage() {
                 icon: '✓',
                 color: 'text-green-600',
                 accent: 'bg-green-100',
+                to: '/admin/orders',
             },
             {
                 title: 'Total Revenue',
@@ -105,6 +112,7 @@ function AdminDashboardPage() {
                 icon: 'D',
                 color: 'text-orange-600',
                 accent: 'bg-orange-100',
+                to: '/admin/orders',
             },
         ]
         : [];
@@ -160,7 +168,7 @@ function AdminDashboardPage() {
     }
 
     return (
-        <div className="min-h-screen bg-gray-50 p-4 sm:p-6 lg:p-8">
+        <div className="min-h-screen bg-[#FAF6F0]  p-4 sm:p-6 lg:p-8">
 
             <div className="max-w-7xl mx-auto">
 
@@ -168,7 +176,7 @@ function AdminDashboardPage() {
                 <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5 mb-8">
 
                     <div>
-                        <p className="text-orange-600 text-sm font-semibold uppercase tracking-wider mb-2">
+                        <p className="text-orange-600 text-sm font-semibold uppercase tracking-wider mb-">
                             Foodie Administration
                         </p>
 
@@ -202,7 +210,7 @@ function AdminDashboardPage() {
 
                 {/* Statistics Heading */}
                 <div className="mb-5">
-                    
+
                     <h2 className="text-lg font-bold text-gray-800">
                         A summary of your meals, orders and revenue.
                     </h2>
@@ -211,16 +219,17 @@ function AdminDashboardPage() {
                 {/* Statistics Cards */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5 mb-10">
                     {statCards.map((card) => (
-                        <div
+                        <Link
                             key={card.title}
-                            className="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm hover:shadow-md hover:-translate-y-1 transition duration-200"
+                            to={card.to}
+                            className="block bg-white p-5 rounded-2xl border border-gray-100 shadow-sm hover:shadow-lg hover:-translate-y-1 transition duration-200 cursor-pointer focus:outline-none focus:ring-2 focus:ring-orange-500"
                         >
                             <div className="flex items-center justify-between">
                                 <p className="text-sm font-medium text-gray-500">
                                     {card.title}
                                 </p>
 
-                                
+
                             </div>
 
                             <h3 className={`text-2xl sm:text-3xl font-bold mt-5 ${card.color}`}>
@@ -230,14 +239,13 @@ function AdminDashboardPage() {
                             <p className="text-xs text-gray-400 mt-2">
                                 Current overall total
                             </p>
-                        </div>
+                        </Link>
                     ))}
                 </div>
 
                 {/* Recent Orders */}
-                <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
-
-                    <div className="p-5 sm:p-6 border-b border-gray-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                <div className="rounded-2xl bg-[#FAF6F0] border border-gray-100 shadow-sm overflow-hidden">
+                    <div className="p-5 bg-[#FAF6F0] sm:p-6 border-b border-gray-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
 
                         <div>
                             <h2 className="text-lg font-bold text-gray-900">
@@ -269,9 +277,9 @@ function AdminDashboardPage() {
                         </div>
                     ) : (
                         <div className="overflow-x-auto">
-                            <table className="w-full min-w-[750px] text-left">
+                            <table className="w-full  min-w-[750px] bg-[#FAF6F0] text-left">
 
-                                <thead className="bg-gray-50 text-gray-500 text-xs uppercase tracking-wider">
+                                <thead className="bg-gray-50  text-gray-500 text-xs uppercase tracking-wider">
                                     <tr>
                                         <th className="px-6 py-4 font-semibold">
                                             Order ID
