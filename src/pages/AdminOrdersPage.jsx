@@ -14,6 +14,7 @@ function AdminOrdersPage() {
     const [deletingOrder, setDeletingOrder] = useState(null);
     const [success, setSuccess] = useState('');
     const [selectedOrderId, setSelectedOrderId] = useState(null);
+    const [viewOrder, setViewOrder] = useState(null);
 
     const handleStatusChange = async (orderId, newStatus) => {
         try {
@@ -259,15 +260,29 @@ function AdminOrdersPage() {
 
                                                     </td>
                                                     <td className="p-4">
-                                                        {order.status === 'Cancelled' && (
-                                                            <button
-                                                                onClick={() => setSelectedOrderId(order.id)} disabled={deletingOrder === order.id}
-                                                                className="rounded-lg bg-red-600 px-3 py-2 text-sm font-medium text-white hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-50"
-                                                            >
-                                                                Delete
-                                                            </button>
-                                                        )}
-                                                    </td>
+    <div className="flex items-center gap-2">
+
+        {/* View Order Details */}
+        <button
+            onClick={() => setViewOrder(order)}
+            className="rounded-lg bg-orange-500 px-3 py-2 text-sm font-medium text-white hover:bg-orange-600"
+        >
+            View Details
+        </button>
+
+        {/* Delete Cancelled Order */}
+        {order.status === 'Cancelled' && (
+            <button
+                onClick={() => setSelectedOrderId(order.id)}
+                disabled={deletingOrder === order.id}
+                className="rounded-lg bg-red-600 px-3 py-2 text-sm font-medium text-white hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+                Delete
+            </button>
+        )}
+
+    </div>
+</td>
                                                 </tr>
                                             ))}
                                         </tbody>
@@ -278,6 +293,181 @@ function AdminOrdersPage() {
 
                     </div>
                 )}
+
+
+{/* Order Details Modal */}
+{viewOrder && (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-4 py-6">
+
+        <div className="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-2xl bg-white p-6 shadow-2xl">
+
+            {/* Modal Header */}
+            <div className="flex items-center justify-between border-b pb-4">
+                <div>
+                    <h2 className="text-xl font-bold text-gray-900">
+                        Order Details
+                    </h2>
+
+                    <p className="text-sm text-gray-500">
+                        Order #{viewOrder.id.slice(0, 8)}
+                    </p>
+                </div>
+
+                <button
+                    onClick={() => setViewOrder(null)}
+                    className="text-2xl text-gray-500 hover:text-gray-900"
+                >
+                    &times;
+                </button>
+            </div>
+
+            {/* Customer Information */}
+            <div className="mt-5">
+                <h3 className="font-bold text-gray-800 mb-3">
+                    Customer Information
+                </h3>
+
+                <div className="space-y-2 text-sm text-gray-600">
+                    <p>
+                        <strong>Customer:</strong> {viewOrder.customer_name}
+                    </p>
+
+                    <p>
+                        <strong>Email:</strong> {viewOrder.email}
+                    </p>
+
+                    <p>
+                        <strong>Phone:</strong> {viewOrder.phone || 'Not provided'}
+                    </p>
+
+                    <p>
+                        <strong>Delivery Address:</strong> {viewOrder.delivery_address || 'Not provided'}
+                    </p>
+
+                    <p>
+                        <strong>Delivery Instructions:</strong> {viewOrder.delivery_instructions || 'None'}
+                    </p>
+                </div>
+            </div>
+
+            {/* Ordered Food Items */}
+            <div className="mt-6">
+                <h3 className="font-bold text-gray-800 mb-3">
+                    Ordered Food Items
+                </h3>
+
+                <div className="space-y-3">
+
+                    {viewOrder.order_items?.map((item) => (
+                        <div
+                            key={item.id}
+                            className="flex items-center gap-4 rounded-xl border border-gray-200 p-3"
+                        >
+
+                            {/* Food Image */}
+                            {item.food_items?.image_url ? (
+                                <img
+                                    src={item.food_items.image_url}
+                                    alt={item.food_items.name}
+                                    className="h-16 w-16 rounded-lg object-cover"
+                                />
+                            ) : (
+                                <div className="h-16 w-16 rounded-lg bg-gray-100 flex items-center justify-center text-xs text-gray-400">
+                                    No image
+                                </div>
+                            )}
+
+                            {/* Food Information */}
+                            <div className="flex-1">
+                                <p className="font-semibold text-gray-800">
+                                    {item.food_items?.name || 'Food item unavailable'}
+                                </p>
+
+                                <p className="text-sm text-gray-500">
+                                    Quantity: {item.quantity}
+                                </p>
+
+                                <p className="text-sm text-gray-500">
+                                    Unit Price: D{Number(item.unit_price).toFixed(2)}
+                                </p>
+                            </div>
+
+                            {/* Item Subtotal */}
+                            <p className="font-bold text-gray-800 whitespace-nowrap">
+                                D{(
+                                    Number(item.quantity) *
+                                    Number(item.unit_price)
+                                ).toFixed(2)}
+                            </p>
+
+                        </div>
+                    ))}
+
+                    {(!viewOrder.order_items ||
+                        viewOrder.order_items.length === 0) && (
+                        <p className="text-sm text-gray-500">
+                            No food items found for this order.
+                        </p>
+                    )}
+
+                </div>
+            </div>
+
+            {/* Order Summary */}
+            <div className="mt-6 border-t pt-4 space-y-3">
+
+                <div className="flex justify-between text-sm">
+                    <span className="text-gray-500">
+                        Payment Method
+                    </span>
+
+                    <span className="font-medium">
+                        {viewOrder.payment_method}
+                    </span>
+                </div>
+
+                <div className="flex justify-between text-sm">
+                    <span className="text-gray-500">
+                        Order Date
+                    </span>
+
+                    <span className="font-medium">
+                        {new Date(viewOrder.created_at).toLocaleString()}
+                    </span>
+                </div>
+
+                <div className="flex justify-between text-sm">
+                    <span className="text-gray-500">
+                        Order Status
+                    </span>
+
+                    <span className="font-semibold">
+                        {viewOrder.status}
+                    </span>
+                </div>
+
+                <div className="flex justify-between text-lg font-bold border-t pt-3">
+                    <span>Total Amount</span>
+
+                    <span className="text-orange-600">
+                        D{Number(viewOrder.total_amount).toFixed(2)}
+                    </span>
+                </div>
+
+            </div>
+
+            {/* Close Button */}
+            <button
+                onClick={() => setViewOrder(null)}
+                className="mt-6 w-full rounded-xl bg-gray-900 py-3 font-semibold text-white hover:bg-gray-800"
+            >
+                Close Details
+            </button>
+
+        </div>
+    </div>
+)}
+
 
                 {/* Delete Confirmation Modal */}
                 {selectedOrderId && (
